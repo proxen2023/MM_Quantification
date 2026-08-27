@@ -1,0 +1,12 @@
+torch>=2.0
+torchvision>=0.15
+timm>=0.9
+nnunetv2>=2.4
+numpy<2
+opencv-python
+pandas
+pillow
+albumentations>=1.4
+tqdm
+scikit-image
+scipy
