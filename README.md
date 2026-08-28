@@ -68,20 +68,16 @@ pip install -r requirements.txt
 
 ---
 
-## Download Pretrained Models
+## Prepare Trained Models
 
-Download pretrained weights from Hugging Face:
+The trained model weights are not released and are available from the corresponding author upon reasonable request.
 
-```text
-https://huggingface.co/proxen2026/MM_quantification
-```
-
-Place the downloaded files according to the following structure:
+Place the model weight files according to the following structure:
 
 ```text
 MM_quantification/
 ├── nnUNet_results/
-│   └── Dataset005_Myopia_Merged_v1/
+│   └── Dataset005_xxxxxx/
 │       └── nnUNetTrainer__nnUNetPlans__2d/
 │           ├── dataset.json
 │           ├── plans.json
@@ -132,8 +128,6 @@ ETDRS quantification results
 
 Base Model: nnUNet-v2
 
-Finetuned on: Color fundus photographs captured by ZEISS CLARUS 500 and EIDON.
-
 Output Classes:
 
 | Label | Color |
@@ -148,7 +142,6 @@ Output Classes:
 
 Base Model: ViT-Large (vit_large_patch16_224)
 
-Finetuned on: Color fundus photographs captured by ZEISS CLARUS 500 and EIDON.
 
 Output:
 | Label | Description |
