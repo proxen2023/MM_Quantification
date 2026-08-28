@@ -212,11 +212,5 @@ Severity is determined according to lesion involvement within ETDRS regions.
 | 3 | Inner ETDRS ring |
 | 4 | Central ETDRS circle |
 
-
-
-## License
-
-This project is released under the MIT License.
-
 ---
 
