@@ -80,15 +80,13 @@ Place the downloaded files according to the following structure:
 
 ```text
 MM_quantification/
-│
 ├── nnUNet_results/
 │   └── Dataset005_Myopia_Merged_v1/
-│       ├── dataset.json
-│       ├── plans.json
 │       └── nnUNetTrainer__nnUNetPlans__2d/
+│           ├── dataset.json
+│           ├── plans.json
 │           └── fold_all/
 │               └── checkpoint_best.pth
-│
 ├── localization_model_weight/
 │   └── best_model.pth
 ├── step1_run_nnunet_inference.py
