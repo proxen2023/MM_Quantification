@@ -155,7 +155,7 @@ Finetuned on: Color fundus photographs captured by ZEISS CLARUS 500 and EIDON.
 Output:
 | Label | Description |
 |---------|---------|
-| fovea | The (x, y) position of fovea |
+| macula | The (x, y) position of fovea |
 | optic_disc_centre | The (x, y) position of optic disc centre |
 
 ## Quantification Results
