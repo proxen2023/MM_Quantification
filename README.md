@@ -1,11 +1,11 @@
 ## Overview
 
-MM_Quantification is an automated pipeline for quantifying pathological changes associated with myopic maculopathy from color fundus photographs.
+MM_Quantification is an automated pipeline for quantifying pathological changes associated with myopic maculopathy (MM) in color fundus photographs.
 
 The framework performs:
 
 1. Automated lesion segmentation using nnU-Net.
-2. Macular fovea localization.
+2. Fovea localization.
 3. Optic disc center localization.
 4. ETDRS-based regional quantification.
 5. Comprehensive lesion measurement and reporting.
@@ -54,7 +54,7 @@ conda activate mm_quantification
 ### 2. Clone the Repository
 
 ```bash
-git clone https://github.com/proxen2023/MM_quantification.git
+git clone https://github.com/proxen2023/MM_quantification
 
 cd MM_quantification
 ```
@@ -155,8 +155,8 @@ Finetuned on: Color fundus photographs captured by ZEISS CLARUS 500 and EIDON.
 Output:
 | Label | Description |
 |---------|---------|
-| macula | The (x, y) position of macula in the fundus image |
-| optic_disc_centre | The (x, y) position of optic disc centre in the fundus image|
+| fovea | The (x, y) position of fovea |
+| optic_disc_centre | The (x, y) position of optic disc centre |
 
 ## Quantification Results
 ### Output Structure
@@ -178,7 +178,7 @@ output_path/
 Each report contains:
 - Original image
 - Segmentation overlay
-- Macular center
+- Fovea
 - Optic disc center
 - ETDRS grid
 - Lesion distribution
@@ -195,10 +195,10 @@ For each image the following metrics are generated:
 - Total PPA area
 - Total DCA area
 - Total PCA area
-- Distance from lesion to macula
-- Distance from lesion to optic disc
+- Shortest distance from lesion to fovea
+- Shortest distance from lesion to the margin of optic disc
 - ETDRS regional lesion distribution
-- Severity level
+- Lesion severity level
 ---
 
 ### Severity Definition
