@@ -1,4 +1,5 @@
 ## Overview
+A supplement to manuscript "Artificial Intelligence-Assisted Quantification of Pathologic Myopia in Adults Aged 50 Years or Older: The Hong Kong High Myopia Cohort"
 
 MM_Quantification is an automated pipeline for quantifying pathological changes associated with myopic maculopathy (MM) in color fundus photographs.
 
@@ -107,7 +108,9 @@ For each image the following metrics are generated:
 - Total DCA area (in pixels & in DA)
 - Total advanced atrophy area (in pixels & in DA)
 - DCA area in 9 ETDRS sub-regions (in pixels & in DA)
+- Total DCA area within ETDRS grid (in DA)
 - Advanced atrophy area in 9 ETDRS sub-regions (in pixels & in DA)
+- Total advanced area within ETDRS grid (in DA)
 - Shortest DCA-to-fovea distance (in pixels & in VDD)
 - Shortest DCA-to-ODC distance (in pixels & in VDD)
 - Shortest advanced atrophy-to-fovea distance (in pixels & in VDD)
