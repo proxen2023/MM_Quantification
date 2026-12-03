@@ -1,7 +1,7 @@
 ## Overview
 A supplement to manuscript "Artificial Intelligence-Assisted Quantification of Pathologic Myopia in Adults Aged 50 Years or Older: The Hong Kong High Myopia Cohort"
 
-MM_Quantification is an automated pipeline for quantifying pathological changes associated with myopic maculopathy (MM) in color fundus photographs.
+MM_Quantification is a pipeline for quantifying pathological changes associated with myopic maculopathy (MM) in color fundus photographs.
 
 The framework performs:
 
