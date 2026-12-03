@@ -6,15 +6,14 @@ The framework performs:
 
 1. Automated lesion segmentation using nnU-Net.
 2. Fovea localization.
-3. Optic disc center localization.
-4. ETDRS-based regional quantification.
-5. Comprehensive lesion measurement and reporting.
+3. ETDRS-based regional quantification.
+4. Comprehensive lesion measurement and reporting.
 
 The pipeline is designed for quantitative analysis of:
 
 - Peripapillary Atrophy (PPA)
 - Diffuse Chorioretinal Atrophy (DCA)
-- Patchy Chorioretinal Atrophy (PCA)
+- Advanced Atrophy, including both Patchy Chorioretinal Atrophy (PCA) and Macular Atrophy.
 
 ---
 
@@ -24,99 +23,19 @@ The pipeline is designed for quantitative analysis of:
 Fundus Photograph
         │
         ▼
-nnU-Net Segmentation
+Train nnU-Net Segmentation Model
         │
         ▼
-Macula & Disc Localization
+Train Fovea Localization Model
         │
         ▼
-ETDRS Grid Construction
+Predict Mask using above Segmentation Model
         │
         ▼
-Lesion Quantification
+Fovea Localization & Lesion Quantification
         │
         ▼
 Visualization Report + CSV Results
-```
-
----
-
-
-## Installation
-
-### 1. Create a Conda Environment
-
-```bash
-conda create -n mm_quantification python=3.10 -y
-conda activate mm_quantification
-```
-
-### 2. Clone the Repository
-
-```bash
-git clone https://github.com/proxen2023/MM_quantification
-
-cd MM_quantification
-```
-
-### 3. Install Dependencies
-
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Prepare Trained Models
-
-The trained model weights are not released and are available from the corresponding author upon reasonable request.
-
-Place the model weight files according to the following structure:
-
-```text
-MM_quantification/
-├── nnUNet_results/
-│   └── Dataset005_xxxxxx/
-│       └── nnUNetTrainer__nnUNetPlans__2d/
-│           ├── dataset.json
-│           ├── plans.json
-│           └── fold_all/
-│               └── checkpoint_best.pth
-├── localization_model_weight/
-│   └── best_model.pth
-├── step1_run_nnunet_inference.py
-├── step2_run_localization_and_EDTRS_analysis.py
-```
-
----
-
-## Usage
-
-### Step 1: Run Lesion Segmentation
-
-```bash
-python step1_run_nnunet_inference.py
-```
-
-Outputs:
-
-```text
-Segmentation masks
-```
-
----
-
-### Step 2: Run Localization and ETDRS Quantification
-
-```bash
-python step2_run_localization_and_EDTRS_analysis.py
-```
-
-Outputs:
-
-```text
-ETDRS quantification results
 ```
 
 ---
@@ -135,7 +54,7 @@ Output Classes:
 | Background | Black |
 | Optic Disc | Green |
 | Peripapillary Atrophy (PPA) | Red |
-| Patchy Chorioretinal Atrophy (PCA) | Yellow |
+| Advanced Atrophy | Yellow |
 | Diffuse Chorioretinal Atrophy (DCA) | Orange |
 
 ### Localization Model
@@ -147,7 +66,7 @@ Output:
 | Label | Description |
 |---------|---------|
 | macula | The (x, y) position of fovea |
-| optic_disc_centre | The (x, y) position of optic disc centre |
+
 
 ## Quantification Results
 ### Output Structure
@@ -179,21 +98,26 @@ Each report contains:
 
 For each image the following metrics are generated:
 
-- Optic disc area
+- Optic disc area (DA)
 - Horizontal optic disc diameter
-- Vertical optic disc diameter
-- Fovea-to-disc distance
-- Total PPA area
-- Total DCA area
-- Total PCA area
-- Shortest distance from lesion to fovea
-- Shortest distance from lesion to the margin of optic disc
-- ETDRS regional lesion distribution
-- Lesion severity level
+- Vertical optic disc diameter (VDD)
+- Optic disc center (ODC) location calculated from centroid of optic disc mask
+- Fovea location
+- Total PPA area (in pixels & in DA)
+- Total DCA area (in pixels & in DA)
+- Total advanced atrophy area (in pixels & in DA)
+- DCA area in 9 ETDRS sub-regions (in pixels & in DA)
+- Advanced atrophy area in 9 ETDRS sub-regions (in pixels & in DA)
+- Shortest DCA-to-fovea distance (in pixels & in VDD)
+- Shortest DCA-to-ODC distance (in pixels & in VDD)
+- Shortest advanced atrophy-to-fovea distance (in pixels & in VDD)
+- Shortest advanced atrophy-to-ODC distance (in pixels & in VDD)
+- DCA severity level
+- Advanced atrophy severity level
 ---
 
-### Severity Definition
-Severity is determined according to lesion involvement within ETDRS regions.
+### Lesion Severity Definition
+Lesion Severity is determined according to lesion involvement within ETDRS regions.
 
 | Severity | Definition |
 |-----------|-----------|
