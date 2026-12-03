@@ -21,7 +21,7 @@ The pipeline is designed for quantitative analysis of:
 ## Pipeline
 
 ```text
-Fundus Photograph
+Fundus Photographs
         │
         ▼
 Train nnU-Net Segmentation Model
