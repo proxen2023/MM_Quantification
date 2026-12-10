@@ -19,7 +19,7 @@ Main features
 6. Uses the following segmentation classes:
        1: optic disc
        2: PPA
-       3: advanced atrophy
+       3: PCA
        4: DCA
 7. Adds normalized measurements:
        Distance_VDD = pixel distance / vertical optic disc diameter
@@ -27,7 +27,7 @@ Main features
 7b. Adds two summary measurements that sum the DA-normalized lesion
     area over the nine ETDRS sub-regions:
        total_DCA_area_within_ETDRS_DA
-       total_advanced_atrophy_area_within_ETDRS_DA
+       total_PCA_area_within_ETDRS_DA
 7c. PPA is quantified as a total area only. No PPA distance to the
     macular center, no PPA distance to the optic disc center, and no
     PPA area per ETDRS sub-region is produced.
@@ -82,7 +82,7 @@ class AnalysisConfig:
         self.NNUNET_CLASS_MAP = {
             1: "optic disc",
             2: "PPA",
-            3: "advanced atrophy",
+            3: "PCA",
             4: "DCA"
         }
 
@@ -146,7 +146,7 @@ class AnalysisConfig:
         self.SEG_COLORS_RGB = {
             "optic disc": (0, 255, 0),        # Green
             "PPA": (255, 0, 0),               # Red
-            "advanced atrophy": (255, 255, 0),# Yellow
+            "PCA": (255, 255, 0),             # Yellow
             "DCA": (255, 165, 0)              # Orange
         }
 
@@ -154,7 +154,7 @@ class AnalysisConfig:
         self.VIZ_COLORS = {
             "optic_disc": "rgba(0, 255, 0, 180)",
             "PPA": "rgba(255, 0, 0, 100)",
-            "advanced_atrophy": "rgba(255, 255, 0, 120)",
+            "PCA": "rgba(255, 255, 0, 120)",
             "DCA": "rgba(255, 165, 0, 110)",
             "etdrs_ring": "blue",
             "etdrs_line": "blue",
@@ -443,7 +443,7 @@ ETDRS_ZONE_NAMES = (
 # PPA is deliberately absent: it is reported as a total area only.
 ETDRS_BREAKDOWN_LESIONS = (
     "DCA",
-    "advanced_atrophy"
+    "PCA"
 )
 
 
@@ -682,8 +682,8 @@ def calculate_detailed_etdrs_metrics(
             "DCA",
             zero_mask
         ),
-        "advanced_atrophy": final_masks.get(
-            "advanced atrophy",
+        "PCA": final_masks.get(
+            "PCA",
             zero_mask
         )
     }
@@ -1280,7 +1280,7 @@ def process_and_save_results(
             mask_save_order = [
                 "PPA",
                 "DCA",
-                "advanced atrophy",
+                "PCA",
                 "optic disc"
             ]
 
@@ -1334,7 +1334,7 @@ def process_and_save_results(
             draw_order = [
                 "PPA",
                 "DCA",
-                "advanced atrophy",
+                "PCA",
                 "optic disc"
             ]
 
@@ -1638,10 +1638,7 @@ def process_and_save_results(
             # ------------------------------------------------
             report_lesions = [
                 ("DCA", "DCA"),
-                (
-                    "advanced_atrophy",
-                    "ADVANCED ATROPHY"
-                )
+                ("PCA", "PCA")
             ]
 
             for lesion_key, lesion_label in report_lesions:
@@ -2080,7 +2077,7 @@ if __name__ == "__main__":
             "macula_to_optic_disc_centre_dist",
             "macula_to_optic_disc_centre_dist_VDD",
             "total_DCA_area_within_ETDRS_DA",
-            "total_advanced_atrophy_area_within_ETDRS_DA"
+            "total_PCA_area_within_ETDRS_DA"
         ]
 
         existing_first_columns = [
