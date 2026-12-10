@@ -3,9 +3,9 @@ A supplement to manuscript "Artificial Intelligence-Assisted Quantification of P
 
 MM_Quantification is a pipeline for quantifying pathological changes associated with myopic maculopathy (MM) in color fundus photographs.
 
-The framework performs:
+The framework performs as:
 
-1. Automated lesion segmentation using nnU-Net.
+1. Automated lesion segmentation.
 2. Fovea localization.
 3. ETDRS-based regional quantification.
 4. Comprehensive lesion measurement and reporting.
