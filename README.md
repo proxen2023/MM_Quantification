@@ -14,7 +14,7 @@ The pipeline is designed for quantitative analysis of:
 
 - Peripapillary Atrophy (PPA)
 - Diffuse Chorioretinal Atrophy (DCA)
-- Advanced Atrophy, including both Patchy Chorioretinal Atrophy (PCA) and Macular Atrophy.
+- Patchy Chorioretinal Atrophy (PCA), including both META-PM Category 3 and Category 4 (macular atrophy).
 
 ---
 
@@ -106,17 +106,17 @@ For each image the following metrics are generated:
 - Fovea location
 - Total PPA area (in pixels & in DA)
 - Total DCA area (in pixels & in DA)
-- Total advanced atrophy area (in pixels & in DA)
+- Total PCA area (in pixels & in DA)
 - DCA area in 9 ETDRS sub-regions (in pixels & in DA)
 - Total DCA area within ETDRS grid (in DA)
-- Advanced atrophy area in 9 ETDRS sub-regions (in pixels & in DA)
-- Total advanced area within ETDRS grid (in DA)
+- PCA area in 9 ETDRS sub-regions (in pixels & in DA)
+- Total PCA area within ETDRS grid (in DA)
 - Shortest DCA-to-fovea distance (in pixels & in VDD)
 - Shortest DCA-to-ODC distance (in pixels & in VDD)
-- Shortest advanced atrophy-to-fovea distance (in pixels & in VDD)
-- Shortest advanced atrophy-to-ODC distance (in pixels & in VDD)
+- Shortest PCA-to-fovea distance (in pixels & in VDD)
+- Shortest PCA-to-ODC distance (in pixels & in VDD)
 - DCA severity level
-- Advanced atrophy severity level
+- PCA severity level
 ---
 
 ### Lesion Severity Definition
@@ -124,11 +124,11 @@ Lesion Severity is determined according to lesion involvement within ETDRS regio
 
 | Severity | Definition |
 |-----------|-----------|
-| 0 | No such lesion |
-| 1 | Outside ETDRS region |
-| 2 | Outer ETDRS ring |
-| 3 | Inner ETDRS ring |
-| 4 | Central ETDRS circle |
+| 0 | No visible DCA/PCA |
+| 1 | Outside outer ring |
+| 2 | Involve Outer ring |
+| 3 | Invlove Middle ring |
+| 4 | Involve inner circle |
 
 ---
 
