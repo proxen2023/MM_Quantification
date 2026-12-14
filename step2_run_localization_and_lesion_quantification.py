@@ -10,28 +10,25 @@ Main features
 3. Uses one ViT model to localize the macular center.
 4. Calculates the optic disc center exclusively from the optic disc
    segmentation mask. If no optic disc is segmented, the optic disc
-   center is reported as None; no other fallback source is used.
+   center is reported as None.
 5. Generates ETDRS-based quantitative measurements. When the optic disc
    mask is empty or the macular center is unavailable, the ETDRS grid
    cannot be anchored, so the macular-to-disc boundary distance, every
    lesion area inside an ETDRS zone (*_in_*_area) and every lesion
-   severity (*_severity) is reported as None instead of 0.
+   severity (*_severity) is reported as None.
 6. Uses the following segmentation classes:
        1: optic disc
        2: PPA
        3: PCA
        4: DCA
-7. Adds normalized measurements:
+7. Normalized measurements:
        Distance_VDD = pixel distance / vertical optic disc diameter
        Area_DA = pixel area / optic disc area
-7b. Adds two summary measurements that sum the DA-normalized lesion
+8. Two summary measurements that sum the DA-normalized lesion
     area over the nine ETDRS sub-regions:
        total_DCA_area_within_ETDRS_DA
        total_PCA_area_within_ETDRS_DA
-7c. PPA is quantified as a total area only. No PPA distance to the
-    macular center, no PPA distance to the optic disc center, and no
-    PPA area per ETDRS sub-region is produced.
-8. Generates:
+9. Outputs:
        a. Detailed CSV file
        b. Reconstructed color masks
        c. ETDRS visualization reports
