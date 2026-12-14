@@ -2,14 +2,6 @@
 """
 nnU-Net v2 inference pipeline for RGB color fundus photographs.
 
-
-The training dataset must use the same input format:
-    case_id_0000.png
-where the PNG itself is a three-channel RGB image.
-
-Predictions are produced directly from the original images: no field-of-view
-(FOV) mask is estimated, written, applied to the network input, or applied to
-the prediction.
 """
 
 import hashlib
@@ -19,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -32,15 +25,15 @@ from tqdm import tqdm
 # ============================================================
 
 INPUT_ROOT_DIR = Path(
-    r"/data1/homes/proxen/HM_SegLocation_EDTRS_analysis/test_images"
+    r"/data1/homes/proxen/non-HM-PM"
 )
 
 FINAL_OUTPUT_DIR = Path(
-    r"/data1/homes/proxen/HM_SegLocation_EDTRS_analysis/test_images_output"
+    r"/data1/homes/proxen/HM_SegLocation_EDTRS_analysis/non-HM-PM_output"
 )
 
 TEMP_ROOT_DIR = Path(
-    r"/data1/homes/proxen/HM_SegLocation_EDTRS_analysis/temp_pipeline_dualdecoder"
+    r"/data1/homes/proxen/HM_SegLocation_EDTRS_analysis/temp_pipeline_tripledecoder"
 )
 TEMP_NNUNET_INPUT = TEMP_ROOT_DIR / "nnunet_input"
 TEMP_NNUNET_OUTPUT = TEMP_ROOT_DIR / "nnunet_output"
@@ -57,9 +50,24 @@ NNUNET_RESULTS_DIR = Path(
 NNUNET_SOURCE_DIR = Path(r"/data1/homes/proxen/nnUNet")
 NNUNET_MODEL_ID = 20261109
 NNUNET_CONFIG = "2d"
-NNUNET_TRAINER = "nnUNetTrainer_DualDecoder"
+NNUNET_TRAINER = "nnUNetTrainer_TripleDecoder_v3"
 NNUNET_FOLDS = ["all"]
 CHECKPOINT_NAME = "checkpoint_best.safetensors"
+
+# ------------------------------------------------------------
+# Inference speed settings
+# ------------------------------------------------------------
+
+# Number of worker processes used by nnU-Net for preprocessing and for
+# segmentation export. These are CPU-side stages that often become the
+# bottleneck for small 2D models (GPU utilisation stays low). Raising them
+# keeps the GPU fed. Defaults in nnU-Net are os.cpu_count() // 2.
+NNUNET_NUM_PROCESSES = 8
+
+# Test-time augmentation. It is enabled by default in nnU-Net and multiplies
+# the amount of GPU work. Set to True only if you accept a (small) accuracy
+# change in exchange for a large speedup.
+NNUNET_DISABLE_TTA = False
 
 
 # ============================================================
@@ -151,8 +159,6 @@ def process_one_input(
         image_bgr = read_image_as_bgr(source_path)
         original_height, original_width = image_bgr.shape[:2]
 
-        # The original image is used directly as the network input: no
-        # FOV mask is estimated and no pixel outside any FOV is zeroed.
         nnunet_input_path = destination_directory / f"{case_id}_0000.png"
         success = cv2.imwrite(
             str(nnunet_input_path),
@@ -291,6 +297,12 @@ def stage_2_run_inference():
     print("\n[Stage 2/3] Executing nnU-Net inference...")
     ensure_empty_directory(TEMP_NNUNET_OUTPUT)
 
+    total_cases = len(list(TEMP_NNUNET_INPUT.glob("*_0000.png")))
+    if total_cases == 0:
+        raise RuntimeError("No nnU-Net input files were found for inference.")
+
+    inference_log_path = TEMP_ROOT_DIR / "nnunet_inference.log"
+
     command = [
         "nnUNetv2_predict",
         "-i", str(TEMP_NNUNET_INPUT),
@@ -300,8 +312,13 @@ def stage_2_run_inference():
         "-tr", NNUNET_TRAINER,
         "-f", *NNUNET_FOLDS,
         "-chk", CHECKPOINT_NAME,
+        "-npp", str(NNUNET_NUM_PROCESSES),
+        "-nps", str(NNUNET_NUM_PROCESSES),
         "--disable_progress_bar",
     ]
+    if NNUNET_DISABLE_TTA:
+        command.append("--disable_tta")
+
     print("  - Executing command:")
     print("    " + " ".join(command))
 
@@ -327,15 +344,62 @@ def stage_2_run_inference():
         text=True,
         bufsize=1,
     )
-    if process.stdout is None:
-        raise RuntimeError("Failed to capture nnU-Net output.")
-    for line in process.stdout:
-        print(line.rstrip())
-    process.wait()
+
+    # ------------------------------------------------------------------
+    # Progress: poll the output directory instead of printing per-case logs
+    # ------------------------------------------------------------------
+    stop_event = threading.Event()
+    progress_bar = tqdm(
+        total=total_cases,
+        desc="nnU-Net inference",
+        unit="img",
+        dynamic_ncols=True,
+    )
+    last_count = 0
+
+    def monitor_predictions():
+        nonlocal last_count
+        while not stop_event.is_set():
+            try:
+                current = sum(
+                    1 for _ in TEMP_NNUNET_OUTPUT.glob("*.png")
+                )
+            except Exception:
+                current = last_count
+            if current > last_count:
+                progress_bar.update(current - last_count)
+                last_count = current
+            stop_event.wait(0.5)
+
+    monitor_thread = threading.Thread(
+        target=monitor_predictions, daemon=True
+    )
+    monitor_thread.start()
+
+    # Drain nnU-Net output into a log file (do not print per-case details)
+    with inference_log_path.open("w", encoding="utf-8") as log_file:
+        if process.stdout is not None:
+            for line in process.stdout:
+                log_file.write(line)
+        process.wait()
+
+    stop_event.set()
+    monitor_thread.join(timeout=2)
+
+    # Final progress update
+    try:
+        final_count = sum(1 for _ in TEMP_NNUNET_OUTPUT.glob("*.png"))
+    except Exception:
+        final_count = last_count
+    if final_count > last_count:
+        progress_bar.update(final_count - last_count)
+        last_count = final_count
+    progress_bar.close()
 
     if process.returncode != 0:
         raise RuntimeError(
-            f"nnU-Net inference failed with return code {process.returncode}."
+            f"nnU-Net inference failed with return code {process.returncode}. "
+            f"See log: {inference_log_path}"
         )
 
     prediction_files = []
@@ -482,10 +546,17 @@ def validate_configuration():
         )
     if not NNUNET_FOLDS:
         raise ValueError("NNUNET_FOLDS cannot be empty.")
+    
+    if NNUNET_NUM_PROCESSES < 1:
+        raise ValueError(
+            f"NNUNET_NUM_PROCESSES must be >= 1, got {NNUNET_NUM_PROCESSES}."
+        )
 
     print("Configuration validation passed.")
     print("RGB input mode: one three-channel case_id_0000.png per case")
-    print("Input mode: original image used directly (no FOV masking)")
+
+    print(f"Preprocessing / export processes: {NNUNET_NUM_PROCESSES}")
+    print(f"Test-time augmentation disabled: {NNUNET_DISABLE_TTA}")
 
 
 # ============================================================
